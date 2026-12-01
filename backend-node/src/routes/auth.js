@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { metodoNaoPermitido } from "../errors.js";
 import * as authService from "../services/authService.js";
 import { Validador, emBranco, exigirObjeto, texto } from "../validation.js";
 
@@ -35,3 +36,6 @@ authRouter.put("/password", async (req, res) => {
   await authService.trocarSenha(dados);
   res.json({ mensagem: "Senha alterada com sucesso." });
 });
+
+// Demais métodos HTTP nessas rotas → 405 (como o Spring)
+authRouter.all(["/login", "/password"], metodoNaoPermitido);

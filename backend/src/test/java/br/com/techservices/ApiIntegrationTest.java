@@ -99,6 +99,48 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void errosSeguemOMesmoContratoDoBackendNode() throws Exception {
+        String login = "contrato@exemplo.com";
+        postJson("/api/clientes", "{\"nome\":\"Teste Contrato\",\"login\":\"" + login + "\",\"senha\":\"Senha@1\"}", 201);
+
+        // Itens inválidos na lista de solicitações → 400 (antes: 500)
+        for (String corpo : new String[]{"[{\"status\":\"X\"}]", "[{\"servicoId\":1,\"precoCobrado\":-1}]"}) {
+            mvc.perform(put("/api/solicitacoes/" + login).contentType(MediaType.APPLICATION_JSON).content(corpo))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.mensagem").value("Dados inválidos. Verifique os campos informados."));
+        }
+        mvc.perform(put("/api/solicitacoes/" + login).contentType(MediaType.APPLICATION_JSON).content("[null]"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.mensagem").value("Corpo da requisição ausente ou em formato inválido."));
+
+        // E-mail sem ponto no domínio e mensagens em português
+        mvc.perform(post("/api/clientes").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nome\":\"Ana Teste\",\"login\":\"ana@semponto\",\"senha\":\"Senha@1\",\"cpf\":\"123456789012345\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.login").value("Login deve ser um e-mail válido."))
+                .andExpect(jsonPath("$.campos.cpf").value("O CPF deve ter no máximo 14 caracteres."));
+
+        // Campo vazio que viola @NotBlank e @Size: mensagem determinística
+        for (int i = 0; i < 5; i++) {
+            mvc.perform(post("/api/servicos").contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"nome\":\"\",\"descricao\":\"\",\"preco\":1,\"prazoDias\":1}"))
+                    .andExpect(jsonPath("$.campos.nome").value("Informe o nome do serviço."))
+                    .andExpect(jsonPath("$.campos.descricao").value("Informe a descrição do serviço."));
+        }
+
+        // Inteiro com casas decimais é recusado
+        postJson("/api/servicos", "{\"nome\":\"Teste\",\"descricao\":\"Descrição válida\",\"preco\":1,\"prazoDias\":2.5}", 400);
+
+        // Rota inexistente e método não suportado no formato do projeto
+        mvc.perform(get("/api/nao-existe"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.mensagem").value("Rota não encontrada: GET /api/nao-existe"));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/servicos"))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.mensagem").value("Método DELETE não suportado em /api/servicos."));
+    }
+
+    @Test
     void respostasIdentificamOBackendEExpoemOHeader() throws Exception {
         mvc.perform(get("/api/servicos").header("Origin", "http://localhost:5173"))
                 .andExpect(status().isOk())

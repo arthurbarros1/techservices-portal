@@ -1,6 +1,6 @@
 import { Router } from "express";
 import * as solicitacaoService from "../services/solicitacaoService.js";
-import { ApiError, MSG_CORPO_INVALIDO, MSG_DADOS_INVALIDOS } from "../errors.js";
+import { ApiError, MSG_CORPO_INVALIDO, MSG_DADOS_INVALIDOS, metodoNaoPermitido } from "../errors.js";
 import { data, exigirObjeto, inteiro, numero, tamanhoMaior, texto } from "../validation.js";
 
 export const solicitacoesRouter = Router();
@@ -40,3 +40,6 @@ solicitacoesRouter.put("/:login", async (req, res) => {
   const itens = req.body.map(lerItem);
   res.json(await solicitacaoService.substituirLista(req.params.login, itens));
 });
+
+// Demais métodos HTTP nessa rota → 405 (como o Spring)
+solicitacoesRouter.all("/:login", metodoNaoPermitido);

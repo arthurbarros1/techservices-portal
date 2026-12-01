@@ -5,7 +5,6 @@ import Header from "../components/layout/Header.jsx";
 import AuthVisual from "../components/auth/AuthVisual.jsx";
 import Alerta from "../components/ui/Alerta.jsx";
 import Campo from "../components/ui/Campo.jsx";
-import useFocoCampos from "../hooks/useFocoCampos.js";
 import useRedirecionarApos from "../hooks/useRedirecionarApos.js";
 import { useSessao } from "../context/SessaoContext.jsx";
 import { api } from "../services/api.js";
@@ -32,7 +31,6 @@ export default function Login() {
   const [erroGeral, setErroGeral] = useState("");
   const [sucesso, setSucesso] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  const { registrar, focar, focarPrimeiroErro } = useFocoCampos();
 
   useRedirecionarApos(sucesso, destino);
 
@@ -47,7 +45,6 @@ export default function Login() {
 
     if (Object.keys(novosErros).length > 0) {
       setErroGeral("Não foi possível entrar. Corrija os campos destacados.");
-      focarPrimeiroErro(novosErros, ["email", "senha"]);
       return;
     }
 
@@ -59,7 +56,6 @@ export default function Login() {
         setSucesso(true);
       } else {
         setErroGeral("E-mail ou senha inválidos.");
-        focar("senha");
       }
     } catch (err) {
       setErroGeral(err.message);
@@ -73,7 +69,6 @@ export default function Login() {
     setErros({});
     setValidado(false);
     setErroGeral("");
-    focar("email");
   }
 
   return (
@@ -95,13 +90,13 @@ export default function Login() {
             <form className="auth-form" noValidate onSubmit={handleSubmit}>
               <Campo id="email" label="E-mail" obrigatorio erro={erros.email} ok={validado && !erros.email}>
                 <input type="email" id="email" name="email" autoComplete="email"
-                       placeholder="voce@exemplo.com.br" ref={registrar("email")}
+                       placeholder="voce@exemplo.com.br"
                        value={valores.email} onChange={alterar} />
               </Campo>
 
               <Campo id="senha" label="Senha" obrigatorio erro={erros.senha} ok={validado && !erros.senha}>
                 <input type="password" id="senha" name="senha" autoComplete="current-password"
-                       placeholder="Digite sua senha" ref={registrar("senha")}
+                       placeholder="Digite sua senha"
                        value={valores.senha} onChange={alterar} />
               </Campo>
 

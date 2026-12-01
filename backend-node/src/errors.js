@@ -5,6 +5,7 @@ const FRASES = {
   400: "Bad Request",
   401: "Unauthorized",
   404: "Not Found",
+  405: "Method Not Allowed",
   409: "Conflict",
   500: "Internal Server Error"
 };
@@ -35,8 +36,15 @@ function corpoErro(status, mensagem, campos = null) {
   };
 }
 
+const caminho = (req) => req.originalUrl.split("?")[0];
+
 export function rotaNaoEncontrada(req, res) {
-  res.status(404).json(corpoErro(404, `Rota não encontrada: ${req.method} ${req.originalUrl}`));
+  res.status(404).json(corpoErro(404, `Rota não encontrada: ${req.method} ${caminho(req)}`));
+}
+
+/** Rota existe, mas não com este método HTTP — 405, como o Spring. */
+export function metodoNaoPermitido(req, res) {
+  res.status(405).json(corpoErro(405, `Método ${req.method} não suportado em ${caminho(req)}.`));
 }
 
 // eslint-disable-next-line no-unused-vars

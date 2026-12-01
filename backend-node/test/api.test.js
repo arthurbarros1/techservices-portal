@@ -98,6 +98,21 @@ test("erros de corpo seguem o formato do Spring", async () => {
   assert.equal(r.status, 400);
   assert.deepEqual(Object.keys(r.corpo).sort(), ["campos", "erro", "mensagem", "status", "timestamp"]);
   assert.equal((await chamar("PUT", "/api/solicitacoes/x@x.com", { nao: "lista" })).status, 400);
+
+  // Data inexistente → 400 (antes: 500 por RangeError)
+  for (const dataNascimento of ["2020-13-45", "2023-02-30"]) {
+    const d = await chamar("POST", "/api/clientes", { nome: "Ana Teste", login: "data@x.com", senha: "Senha@1", dataNascimento });
+    assert.equal(d.status, 400);
+    assert.equal(d.corpo.mensagem, "Corpo da requisição ausente ou em formato inválido.");
+  }
+
+  // Rota inexistente (404) e método não suportado (405), com as mesmas mensagens do Java
+  const r404 = await chamar("GET", "/api/nao-existe?x=1");
+  assert.equal(r404.status, 404);
+  assert.equal(r404.corpo.mensagem, "Rota não encontrada: GET /api/nao-existe");
+  const r405 = await chamar("DELETE", "/api/servicos");
+  assert.equal(r405.status, 405);
+  assert.equal(r405.corpo.mensagem, "Método DELETE não suportado em /api/servicos.");
 });
 
 test("respostas identificam o backend e expõem o header", async () => {

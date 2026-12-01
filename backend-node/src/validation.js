@@ -24,9 +24,14 @@ export function texto(corpo, campo) {
 export function data(corpo, campo) {
   const v = corpo[campo];
   if (vazio(v)) return null;
-  const ok = typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)
-    && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v);
-  if (!ok) throw ApiError.requisicaoInvalida(MSG_CORPO_INVALIDO);
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) {
+    throw ApiError.requisicaoInvalida(MSG_CORPO_INVALIDO);
+  }
+  // Rejeita datas inexistentes (ex.: 2020-13-45 ou 2023-02-30) sem lançar RangeError
+  const [ano, mes, dia] = v.split("-").map(Number);
+  const d = new Date(Date.UTC(ano, mes - 1, dia));
+  const existe = d.getUTCFullYear() === ano && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
+  if (!existe) throw ApiError.requisicaoInvalida(MSG_CORPO_INVALIDO);
   return v;
 }
 

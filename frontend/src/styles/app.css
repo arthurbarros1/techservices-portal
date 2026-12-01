@@ -33,6 +33,29 @@
 
 .contador-caracteres { align-self: flex-end; font-size: 0.75rem; color: var(--texto-tenue); }
 
+/* "Scroll reveal" sem JavaScript: substitui o observador de rolagem em JS da AV1.
+   Por padrão o conteúdo é visível; onde houver suporte a scroll-driven animations,
+   ele surge ao entrar na viewport (mesmo movimento da classe .revelar da AV1). */
+.revelar.revelar--css {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes revelar-surge {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .revelar.revelar--css {
+      animation: revelar-surge linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 60%;
+    }
+  }
+}
+
 /* Links do menu exibidos como botão (Sair) */
 .menu-principal .link-botao {
   background: none;

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { metodoNaoPermitido } from "../errors.js";
 import * as clienteService from "../services/clienteService.js";
 import { Validador, data, emBranco, emailValido, exigirObjeto, tamanhoMaior, texto } from "../validation.js";
 
@@ -41,3 +42,6 @@ clientesRouter.post("/", async (req, res) => {
 clientesRouter.get("/:login", async (req, res) => {
   res.json(await clienteService.buscarPorLogin(req.params.login));
 });
+
+// Demais métodos HTTP nessas rotas → 405 (como o Spring)
+clientesRouter.all(["/", "/:login"], metodoNaoPermitido);

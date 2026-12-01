@@ -27,32 +27,38 @@ function gravarSessao(valor) {
 }
 
 /**
- * Define a URL base da API, em ordem de prioridade:
- *  1. parâmetro `?api=` na barra de endereço (ex.: ?api=http://localhost:3000),
- *     que fica salvo no sessionStorage e continua valendo ao navegar entre as páginas;
- *     `?api=padrao` limpa a escolha e volta ao padrão;
- *  2. valor salvo no sessionStorage;
- *  3. VITE_API_URL ou http://localhost:8080.
+ * Aplica o valor do parâmetro `?api=` da barra de endereço (lido pelo React Router,
+ * via hook useParametroApi). A escolha fica salva no sessionStorage e continua valendo
+ * ao navegar entre as páginas; `?api=padrao` limpa a escolha. Idempotente.
+ */
+export function aplicarParametroApi(parametro) {
+  if (parametro === null || parametro === undefined) return;
+
+  const antes = lerSessao();
+  if (["", "padrao", "default", "reset"].includes(parametro.trim().toLowerCase())) {
+    gravarSessao(null);
+  } else {
+    const url = normalizarUrl(parametro);
+    if (!url) {
+      console.warn(`[api] Parâmetro ?api= ignorado (URL inválida): ${parametro}`);
+      return;
+    }
+    gravarSessao(url);
+  }
+  if (lerSessao() !== antes) console.info(`[api] Backend em uso: ${urlBaseApi()}`);
+}
+
+/**
+ * URL base da API, em ordem de prioridade:
+ *  1. escolha feita via `?api=` (salva no sessionStorage);
+ *  2. VITE_API_URL ou http://localhost:8080.
  * É avaliada a cada requisição, então a troca não exige reiniciar o Vite.
  */
 export function urlBaseApi() {
-  const parametro = new URLSearchParams(window.location.search).get("api");
-
-  if (parametro !== null) {
-    if (["", "padrao", "default", "reset"].includes(parametro.trim().toLowerCase())) {
-      gravarSessao(null);
-    } else {
-      const url = normalizarUrl(parametro);
-      if (url) gravarSessao(url);
-      else console.warn(`[api] Parâmetro ?api= ignorado (URL inválida): ${parametro}`);
-    }
-  }
-
   return lerSessao() || API_PADRAO;
 }
 
-const urlInicial = urlBaseApi();
-console.info(`[api] Backend em uso: ${urlInicial}`);
+console.info(`[api] Backend em uso: ${urlBaseApi()}`);
 
 /** Erro de API com status HTTP e eventuais mensagens por campo. */
 export class ApiError extends Error {

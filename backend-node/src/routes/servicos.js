@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { metodoNaoPermitido } from "../errors.js";
 import * as servicoService from "../services/servicoService.js";
 import {
   Validador, casasDecimais, emBranco, exigirObjeto, inteiro, numero, texto
@@ -42,3 +43,6 @@ servicosRouter.post("/", async (req, res) => {
 servicosRouter.get("/", async (req, res) => {
   res.json(await servicoService.listarTodos());
 });
+
+// Demais métodos HTTP nessa rota → 405 (como o Spring)
+servicosRouter.all("/", metodoNaoPermitido);

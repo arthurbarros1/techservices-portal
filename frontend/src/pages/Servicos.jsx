@@ -12,10 +12,10 @@ import { useSessao } from "../context/SessaoContext.jsx";
 import { api } from "../services/api.js";
 import { hojeISO, somarDiasISO } from "../utils/formatters.js";
 
-// Cada item recebe uma `chave` local estável para a lista do React.
-let sequenciaChave = 0;
-const novaChave = () => `item-${++sequenciaChave}`;
-const comChave = (lista) => lista.map((s) => ({ ...s, chave: novaChave() }));
+// `chave` estável para a lista do React, derivada dos próprios dados (sem estado fora dos Hooks):
+// itens vindos do banco usam o id; itens novos usam o número sequencial, único na lista.
+const comChave = (lista) => lista.map((s) => ({ ...s, chave: `db-${s.id}` }));
+const chaveNova = (numero) => `novo-${numero}`;
 
 /** Próximo número no formato AAAA-NNNN, continuando a sequência do ano corrente. */
 function proximoNumero(itens) {
@@ -65,19 +65,22 @@ export default function Servicos() {
 
   function incluir(servico) {
     const dataPedido = hojeISO();
-    setItens((atual) => [
-      ...atual,
-      {
-        chave: novaChave(),
-        numero: proximoNumero(atual),
-        servicoId: servico.id,
-        servicoNome: servico.nome,
-        dataPedido,
-        status: STATUS_INICIAL,
-        precoCobrado: servico.preco,
-        dataPrevista: somarDiasISO(dataPedido, servico.prazoDias)
-      }
-    ]);
+    setItens((atual) => {
+      const numero = proximoNumero(atual);
+      return [
+        ...atual,
+        {
+          chave: chaveNova(numero),
+          numero,
+          servicoId: servico.id,
+          servicoNome: servico.nome,
+          dataPedido,
+          status: STATUS_INICIAL,
+          precoCobrado: servico.preco,
+          dataPrevista: somarDiasISO(dataPedido, servico.prazoDias)
+        }
+      ];
+    });
     setPendente(true);
     setAlerta({ tipo: "", texto: "" });
   }
