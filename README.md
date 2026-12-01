@@ -180,7 +180,7 @@ cd backend
 docker compose up -d
 ```
 
-As credenciais padrão são `postgres` / `postgres` em `localhost:5432`. Para usar outras, defina as variáveis `DB_URL`, `DB_USER` e `DB_PASSWORD`. As tabelas são criadas automaticamente pelo JPA e o catálogo da AV1 é inserido na primeira execução.
+As credenciais padrão são `postgres` / `postgres` em **`localhost:5434`**. O container usa a porta 5434 no host para não colidir com um PostgreSQL instalado nativamente no Windows, que costuma ocupar a 5432. Para apontar para outro banco, defina as variáveis `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` e `DB_PASSWORD` (ou `DB_URL` com a URL JDBC completa). As tabelas são criadas automaticamente pelo JPA e o catálogo da AV1 é inserido na primeira execução.
 
 ### 2. Backend (porta 8080)
 
@@ -198,7 +198,47 @@ npm install
 npm run dev
 ```
 
-Acesse <http://localhost:5173>. A URL da API pode ser alterada em `frontend/.env.local` (`VITE_API_URL`, ver `.env.example`). As origens liberadas no CORS ficam em `app.cors.allowed-origins` (variável `CORS_ORIGINS`).
+Acesse <http://localhost:5173>. A URL padrão da API pode ser alterada em `frontend/.env.local` (`VITE_API_URL`, ver `.env.example`). As origens liberadas no CORS ficam em `app.cors.allowed-origins` (variável `CORS_ORIGINS`).
+
+### 4. Backend alternativo em Node.js (porta 3000) — opcional
+
+```bash
+cd backend-node
+npm install
+npm start
+```
+
+Ele usa o mesmo banco do Spring Boot. Os detalhes estão em [`backend-node/README.md`](backend-node/README.md).
+
+---
+
+## 🔀 Demonstração: trocando de backend pela barra de endereço
+
+Com o **Spring Boot na porta 8080** e o **Node.js na porta 3000** rodando ao mesmo tempo, sobre o mesmo PostgreSQL, o frontend troca de backend só pelo parâmetro `?api=` na URL. Não é preciso mexer em código nem reiniciar o Vite.
+
+| Abra no navegador | Backend usado |
+| :--- | :--- |
+| <http://localhost:5173/?api=http://localhost:3000> | Node.js / Express |
+| <http://localhost:5173/?api=http://localhost:8080> | Java / Spring Boot |
+| <http://localhost:5173/?api=padrao> | Limpa a escolha e volta ao padrão (`VITE_API_URL` ou `http://localhost:8080`) |
+
+**Como funciona** (`frontend/src/services/api.js`):
+
+1. Se a URL tiver `?api=`, o valor é validado (apenas `http`/`https`) e salvo no `sessionStorage` da aba.
+2. A escolha continua valendo ao navegar entre `/login`, `/servicos`, `/cadastro` etc., mesmo depois que o parâmetro some da barra de endereço.
+3. Sem o parâmetro, vale o que está salvo na sessão ou, por padrão, `VITE_API_URL` / `http://localhost:8080`.
+4. Cada aba tem sua própria sessão: dá para deixar uma aba no Java e outra no Node, lado a lado.
+
+**Como provar qual backend respondeu:** abra o DevTools (F12) → aba **Network**, clique em qualquer requisição para `/api/...` e veja em *Response Headers*:
+
+```text
+X-Backend-Engine: Spring-Boot     ← backend Java (porta 8080)
+X-Backend-Engine: Node-Express    ← backend Node.js (porta 3000)
+```
+
+Os dois backends enviam esse header em todas as respostas, inclusive nas de erro, e o liberam no CORS via `Access-Control-Expose-Headers`. Assim o JavaScript também consegue lê-lo (`resposta.headers.get("X-Backend-Engine")`). O console do navegador ainda registra, ao carregar a página, a linha `[api] Backend em uso: ...`.
+
+> 💡 **Roteiro sugerido para a apresentação:** cadastre um cliente usando o Node (`?api=http://localhost:3000`), troque para o Java (`?api=http://localhost:8080`), faça login com o mesmo usuário e mostre as solicitações salvas por um backend sendo lidas pelo outro. Os dois compartilham o banco e o formato de senha (BCrypt).
 
 ### Versão AV1 (estática)
 

@@ -99,6 +99,19 @@ class ApiIntegrationTest {
     }
 
     @Test
+    void respostasIdentificamOBackendEExpoemOHeader() throws Exception {
+        mvc.perform(get("/api/servicos").header("Origin", "http://localhost:5173"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Backend-Engine", "Spring-Boot"))
+                .andExpect(header().string("Access-Control-Expose-Headers", "X-Backend-Engine"));
+
+        // Também nas respostas de erro
+        mvc.perform(get("/api/solicitacoes/ninguem@exemplo.com"))
+                .andExpect(status().isNotFound())
+                .andExpect(header().string("X-Backend-Engine", "Spring-Boot"));
+    }
+
+    @Test
     void corsPermiteFrontendReact() throws Exception {
         mvc.perform(options("/api/servicos")
                         .header("Origin", "http://localhost:5173")

@@ -100,6 +100,18 @@ test("erros de corpo seguem o formato do Spring", async () => {
   assert.equal((await chamar("PUT", "/api/solicitacoes/x@x.com", { nao: "lista" })).status, 400);
 });
 
+test("respostas identificam o backend e expõem o header", async () => {
+  const r = await fetch(`${base}/api/servicos`, { headers: { Origin: "http://localhost:5173" } });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("x-backend-engine"), "Node-Express");
+  assert.equal(r.headers.get("access-control-expose-headers"), "X-Backend-Engine");
+
+  // Também nas respostas de erro
+  const erro = await fetch(`${base}/api/solicitacoes/ninguem@exemplo.com`);
+  assert.equal(erro.status, 404);
+  assert.equal(erro.headers.get("x-backend-engine"), "Node-Express");
+});
+
 test("CORS permite o frontend React", async () => {
   const r = await fetch(`${base}/api/servicos`, {
     method: "OPTIONS",

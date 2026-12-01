@@ -21,6 +21,8 @@ public class CorsConfig implements WebMvcConfigurer {
                 .allowedOrigins(origensPermitidas)
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
+                // Permite que o JavaScript do frontend leia o header de identificação do backend
+                .exposedHeaders(BackendEngineFilter.HEADER)
                 .maxAge(3600);
     }
 }

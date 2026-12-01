@@ -1,5 +1,10 @@
-# Sobe um PostgreSQL local compatível com application.properties:
+# Sobe o PostgreSQL do projeto em container:
 #   docker compose up -d
+#
+# A porta do HOST é 5434 (e não 5432) para não colidir com um PostgreSQL
+# instalado nativamente no Windows, que costuma ocupar a 5432. Os dois backends
+# (Spring Boot e Node.js) já usam localhost:5434 por padrão.
+# Para trocar: DB_PORT=5440 docker compose up -d  (e use o mesmo DB_PORT nos backends).
 services:
   postgres:
     image: postgres:16-alpine
@@ -9,9 +14,14 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5434}:5432"
     volumes:
       - techservices-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d techservices"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
 volumes:
   techservices-data:

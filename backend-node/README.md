@@ -56,11 +56,11 @@ cp .env.example .env        # Windows (PowerShell): Copy-Item .env.example .env
 | :--- | :--- | :--- |
 | `PORT` | `3000` | Porta HTTP; fica separada dos `8080` do Spring Boot |
 | `DB_HOST` | `localhost` | Host do PostgreSQL |
-| `DB_PORT` | `5432` | Porta do PostgreSQL |
+| `DB_PORT` | `5434` | Porta do PostgreSQL (a do container do `docker-compose.yml`) |
 | `DB_NAME` | `techservices` | Nome do banco (o mesmo do Java) |
 | `DB_USER` | `postgres` | Usuário |
 | `DB_PASSWORD` | `postgres` | Senha |
-| `DB_URL` | — | *Opcional.* Substitui as variáveis acima. Aceita `postgres://usuario:senha@host:porta/banco` ou a mesma URL JDBC do Spring (`jdbc:postgresql://localhost:5432/techservices`) |
+| `DB_URL` | — | *Opcional.* Substitui as variáveis acima. Aceita `postgres://usuario:senha@host:porta/banco` ou a mesma URL JDBC do Spring (`jdbc:postgresql://localhost:5434/techservices`) |
 | `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Origens liberadas no CORS |
 | `SEED_ENABLED` | `true` | Insere o catálogo inicial de serviços se a tabela estiver vazia |
 
@@ -88,6 +88,8 @@ VITE_API_URL=http://localhost:3000
 ```
 
 Reinicie o `npm run dev` do frontend. Para voltar ao Spring Boot, use `VITE_API_URL=http://localhost:8080` ou apague a linha.
+
+**Sem reiniciar nada:** abra <http://localhost:5173/?api=http://localhost:3000>. A escolha fica salva na sessão da aba; `?api=padrao` volta ao padrão. Para confirmar qual backend respondeu, veja o header `X-Backend-Engine: Node-Express` na aba Network do DevTools (o Java responde `Spring-Boot`). Mais detalhes no [README principal](../README.md#-demonstração-trocando-de-backend-pela-barra-de-endereço).
 
 ---
 
