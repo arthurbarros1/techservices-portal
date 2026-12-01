@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import LinkApi from "../navegacao/LinkApi.jsx";
 import { useSessao } from "../../context/SessaoContext.jsx";
 
 export default function Hero() {
@@ -15,11 +15,11 @@ export default function Hero() {
         </p>
         <div className="hero__acoes">
           {logado ? (
-            <Link to="/servicos" className="btn btn--primario">Minhas solicitações</Link>
+            <LinkApi to="/servicos" className="btn btn--primario">Minhas solicitações</LinkApi>
           ) : (
             <>
-              <Link to="/cadastro" className="btn btn--primario">Criar conta</Link>
-              <Link to="/login" className="btn btn--secundario">Acessar área do cliente</Link>
+              <LinkApi to="/cadastro" className="btn btn--primario">Criar conta</LinkApi>
+              <LinkApi to="/login" className="btn btn--secundario">Acessar área do cliente</LinkApi>
             </>
           )}
         </div>

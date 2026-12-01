@@ -1,9 +1,9 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavegarComApi } from "./useNavegacaoComApi.js";
 
 /** Navega para `destino` após `atraso` ms quando `ativo` for verdadeiro (com limpeza do timer). */
 export default function useRedirecionarApos(ativo, destino, atraso = 1200) {
-  const navigate = useNavigate();
+  const navigate = useNavegarComApi();
 
   useEffect(() => {
     if (!ativo) return undefined;

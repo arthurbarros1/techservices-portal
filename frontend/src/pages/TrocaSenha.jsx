@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import LinkApi from "../components/navegacao/LinkApi.jsx";
 
 import Header from "../components/layout/Header.jsx";
 import Footer from "../components/layout/Footer.jsx";
@@ -127,7 +127,7 @@ export default function TrocaSenha() {
           </form>
 
           <nav className="auth-rodape">
-            <p>Lembrou a senha? <Link to="/login">Voltar ao login</Link></p>
+            <p>Lembrou a senha? <LinkApi to="/login">Voltar ao login</LinkApi></p>
           </nav>
         </section>
       </main>

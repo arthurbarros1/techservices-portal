@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
+import LinkApi from "../components/navegacao/LinkApi.jsx";
 
 import Header from "../components/layout/Header.jsx";
 import AuthVisual from "../components/auth/AuthVisual.jsx";
@@ -109,8 +110,8 @@ export default function Login() {
             </form>
 
             <nav className="auth-rodape">
-              <p><Link to="/troca-senha">Esqueci / trocar minha senha</Link></p>
-              <p>Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link></p>
+              <p><LinkApi to="/troca-senha">Esqueci / trocar minha senha</LinkApi></p>
+              <p>Ainda não tem conta? <LinkApi to="/cadastro">Cadastre-se</LinkApi></p>
             </nav>
           </div>
         </main>

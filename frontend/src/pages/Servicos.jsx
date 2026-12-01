@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import LinkApi from "../components/navegacao/LinkApi.jsx";
 
 import Header from "../components/layout/Header.jsx";
 import Footer from "../components/layout/Footer.jsx";
@@ -134,7 +134,7 @@ export default function Servicos() {
           <section className="painel-secao">
             <h2>Nova solicitação de serviço</h2>
             <p className="carregando">
-              Nenhum serviço de TI cadastrado. <Link to="/servicos/novo">Cadastre o primeiro serviço</Link>.
+              Nenhum serviço de TI cadastrado. <LinkApi to="/servicos/novo">Cadastre o primeiro serviço</LinkApi>.
             </p>
           </section>
         ) : (

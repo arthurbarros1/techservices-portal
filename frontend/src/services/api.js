@@ -58,6 +58,11 @@ export function urlBaseApi() {
   return lerSessao() || API_PADRAO;
 }
 
+/** Backend escolhido explicitamente via ?api= nesta aba, ou null se estiver no padrão. */
+export function apiEscolhida() {
+  return lerSessao();
+}
+
 console.info(`[api] Backend em uso: ${urlBaseApi()}`);
 
 /** Erro de API com status HTTP e eventuais mensagens por campo. */

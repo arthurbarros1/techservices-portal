@@ -324,10 +324,10 @@ Com o **Spring Boot na porta 8080** e o **Node.js na porta 3000** rodando ao mes
 | <http://localhost:5173/?api=http://localhost:8080> | Java / Spring Boot |
 | <http://localhost:5173/?api=padrao> | Limpa a escolha e volta ao padrão (`VITE_API_URL` ou `http://localhost:8080`) |
 
-**Como funciona** (`frontend/src/hooks/useParametroApi.js` e `frontend/src/services/api.js`):
+**Como funciona** (`frontend/src/hooks/useParametroApi.js`, `frontend/src/hooks/useNavegacaoComApi.js` e `frontend/src/services/api.js`):
 
 1. O parâmetro `?api=` é lido pelo React Router (`useSearchParams`), validado (apenas `http`/`https`) e salvo no `sessionStorage` da aba.
-2. A escolha continua valendo ao navegar entre `/login`, `/servicos`, `/cadastro` etc., mesmo depois que o parâmetro some da barra de endereço.
+2. O parâmetro **continua visível na barra de endereço** ao navegar entre todas as páginas (Home, Login, Cadastro, Troca de Senha, Serviços e Cadastro de Serviço): os links (`LinkApi`), os redirecionamentos (`NavigateApi`) e as navegações por código (`useNavegarComApi`) acrescentam o `?api=` automaticamente. Se a pessoa abrir uma rota sem o parâmetro, ele é recolocado na URL a partir da sessão.
 3. Sem o parâmetro, vale o que está salvo na sessão ou, por padrão, `VITE_API_URL` / `http://localhost:8080`.
 4. Cada aba tem sua própria sessão: dá para deixar uma aba no Java e outra no Node, lado a lado.
 

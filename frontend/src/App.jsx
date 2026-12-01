@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 
 import Home from "./pages/Home.jsx";
 import Login from "./pages/Login.jsx";
@@ -7,6 +7,7 @@ import CadastroCliente from "./pages/CadastroCliente.jsx";
 import Servicos from "./pages/Servicos.jsx";
 import CadastroServico from "./pages/CadastroServico.jsx";
 import RotaProtegida from "./components/layout/RotaProtegida.jsx";
+import NavigateApi from "./components/navegacao/NavigateApi.jsx";
 import useParametroApi from "./hooks/useParametroApi.js";
 
 export default function App() {
@@ -27,7 +28,7 @@ export default function App() {
         path="/servicos/novo"
         element={<RotaProtegida><CadastroServico /></RotaProtegida>}
       />
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="*" element={<NavigateApi to="/" replace />} />
     </Routes>
   );
 }

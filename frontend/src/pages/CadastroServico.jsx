@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import LinkApi from "../components/navegacao/LinkApi.jsx";
 
 import Header from "../components/layout/Header.jsx";
 import Footer from "../components/layout/Footer.jsx";
@@ -54,7 +54,7 @@ export default function CadastroServico() {
           <FormServico onSalvar={salvar} enviando={enviando} />
 
           <nav className="auth-rodape">
-            <p><Link to="/servicos">Ir para minhas solicitações</Link></p>
+            <p><LinkApi to="/servicos">Ir para minhas solicitações</LinkApi></p>
           </nav>
         </section>
 

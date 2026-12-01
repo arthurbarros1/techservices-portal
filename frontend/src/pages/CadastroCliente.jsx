@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import LinkApi from "../components/navegacao/LinkApi.jsx";
+import { useNavegarComApi } from "../hooks/useNavegacaoComApi.js";
 
 import Header from "../components/layout/Header.jsx";
 import Footer from "../components/layout/Footer.jsx";
@@ -45,7 +46,7 @@ function validar(v) {
 }
 
 export default function CadastroCliente() {
-  const navigate = useNavigate();
+  const navigate = useNavegarComApi();
   const [valores, setValores] = useState(VAZIO);
   const [erros, setErros] = useState({});
   const [validado, setValidado] = useState(false);
@@ -175,7 +176,7 @@ export default function CadastroCliente() {
           </form>
 
           <nav className="auth-rodape">
-            <p>Já tem conta? <Link to="/login">Faça login</Link></p>
+            <p>Já tem conta? <LinkApi to="/login">Faça login</LinkApi></p>
           </nav>
         </section>
       </main>
