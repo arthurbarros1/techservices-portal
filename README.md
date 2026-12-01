@@ -2,7 +2,6 @@
 
 > Aplicação **Full-Stack** corporativa (React + Java Spring Boot + Node.js + PostgreSQL) para a gestão e contratação de serviços de Tecnologia da Informação — evolução da versão estática original em HTML5, CSS3 e JavaScript Vanilla (AV1).
 
-[![GitHub Pages](https://img.shields.io/badge/Deploy-GitHub%20Pages-blue?style=for-the-badge&logo=github)](https://arthurbarros1.github.io/techservices-portal/av1/)
 [![HTML5](https://img.shields.io/badge/HTML5-Semântico-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#)
 [![CSS3](https://img.shields.io/badge/CSS3-Moderno-1572B6?style=for-the-badge&logo=css3&logoColor=white)](#)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](#)
